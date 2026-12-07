@@ -20,9 +20,10 @@ header p{color:#aaa;margin:3px 0 0;font-size:12px}
 .card .year{color:#e50914;font-size:11px}
 .btn{display:block;margin:5px 8px;padding:8px;border-radius:20px;text-decoration:none;font-size:12px;font-weight:bold;text-align:center}
 .watch{background:#e50914;color:#fff;border:0;cursor:pointer;width:calc(100% - 16px)}
-.dl{background:#222;color:#fff;border:1px solid #444;cursor:pointer}
+.dl{background:#222;color:#fff;border:1px solid #444;cursor:pointer;width:calc(100% - 16px)}
 .dl-box{display:none;padding:5px}
-.dl-box a{display:block;background:#333;color:#fff;margin:4px 8px;padding:7px;border-radius:15px;font-size:11px;text-decoration:none;text-align:center}
+.dl-box a{display:block;background:#333;color:#fff;margin:4px 8px;padding:8px;border-radius:15px;font-size:12px;text-decoration:none;text-align:center}
+.dl-box .dl-title{font-size:11px;color:#e50914;text-align:center;padding:4px;font-weight:bold}
 #status{text-align:center;color:#aaa;padding:15px}
 #loader{text-align:center;padding:20px;color:#e50914;display:none}
 #player{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.97);z-index:99;align-items:center;justify-content:center}
@@ -36,9 +37,9 @@ header p{color:#aaa;margin:3px 0 0;font-size:12px}
 </style>
 </head>
 <body>
-<header><h1>KUMESHEN'S LIBRARY</h1><p>FREE • 2020 - 2026 • 23 PER PAGE • WATCH IN APP • DOWNLOAD TO PHONE</p></header>
-<input id="search" placeholder="🔍 Search 2020-2026 movies...">
-<div id="status">Loading free movies...</div>
+<header><h1>KUMESHEN'S LIBRARY</h1><p>FULL MOVIES ONLY • 60 MIN+ • 2020 - 2026 • WATCH IN APP • DOWNLOAD TO PHONE</p></header>
+<input id="search" placeholder="🔍 Search full movies only...">
+<div id="status">Loading full movies only...</div>
 <div id="grid"></div>
 <div id="loader">Loading more...</div>
 <div id="player">
@@ -55,44 +56,66 @@ let currentQ = "";
 let allDone = false;
 const PER_PAGE = 23;
 
+const BAD = ["short","trailer","teaser","clip","promo","tiktok","reel","behind the scenes","making of","interview","vlog","review","reaction","part 1","episode","ep.","s01","s02","season","test","demo","sample","music video","commercial","advert"];
+
+function isBad(title){
+  let t = title.toLowerCase();
+  return BAD.some(b => t.includes(b));
+}
+
 async function loadMovies(reset = false){
   if(loading) return;
   if(reset){ page = 1; allDone = false; document.getElementById("grid").innerHTML=""; }
   if(allDone && !reset) return;
   loading = true;
   document.getElementById("loader").style.display="block";
-  document.getElementById("status").innerText = "Loading 2020-2026 movies...";
+  document.getElementById("status").innerText = "Loading full movies only...";
 
-  let base = `mediatype:(movies) AND year:[2020 TO 2026]`;
+  // ONLY FULL MOVIES: runtime 3600 sec = 60min+, downloads 50+, year 2020-2026
+  let base = `mediatype:(movies) AND year:[2020 TO 2026] AND runtime:[3600 TO 20000] AND downloads:[50 TO *]`;
   if(currentQ) base += ` AND title:(${currentQ})`;
-  let url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(base)}&fl[]=identifier,title,year&rows=${PER_PAGE}&page=${page}&sort[]=downloads+desc&output=json`;
+  let url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(base)}&fl[]=identifier,title,year,runtime&rows=80&page=${page}&sort[]=downloads+desc&output=json`;
 
   try{
     let r = await fetch(url);
     let j = await r.json();
     let docs = j.response.docs;
 
-    if(docs.length === 0){
-      if(page===1) document.getElementById("status").innerText = "No movies found. Try another search.";
+    let filtered = docs.filter(m => {
+      if(!m.title) return false;
+      if(isBad(m.title)) return false;
+      if(m.runtime && parseInt(m.runtime) < 3600) return false;
+      return true;
+    }).slice(0, PER_PAGE);
+
+    if(filtered.length === 0){
+      if(page===1) document.getElementById("status").innerText = "No full movies found. Try another search.";
       allDone = true;
     } else {
-      docs.forEach(m=>{
-        let safeTitle = (m.title||m.identifier).replace(/'/g,"").substring(0,45);
+      filtered.forEach(m=>{
+        let safeTitle = (m.title||m.identifier).replace(/'/g,"").replace(/"/g,"").substring(0,45);
+        let mins = m.runtime ? Math.round(m.runtime/60) + " min" : "Full Movie";
         let card = document.createElement("div");
         card.className="card";
         card.innerHTML = `
           <img src="https://archive.org/services/img/${m.identifier}" loading="lazy" onclick="openPlayer('${m.identifier}','${safeTitle}')">
           <b>${(m.title||m.identifier).substring(0,45)}</b>
-          <div class="year">${m.year||"2020-2026"} • FREE</div>
+          <div class="year">${m.year||"2020-2026"} • ${mins} • FULL MOVIE</div>
           <button class="btn watch" onclick="openPlayer('${m.identifier}','${safeTitle}')">▶ WATCH IN APP</button>
-          <div class="btn dl" onclick="showDL('${m.identifier}', this)">⬇ DOWNLOAD TO PHONE</div>
+          <button class="btn dl" data-id="${m.identifier}">⬇ DOWNLOAD TO PHONE</button>
           <div class="dl-box" id="dl-${m.identifier}"></div>
         `;
         document.getElementById("grid").appendChild(card);
       });
-      document.getElementById("status").innerText = `Showing ${document.querySelectorAll(".card").length} movies • 2020-2026 • Tap poster to watch in app • Scroll for more`;
+      // FIXED DOWNLOAD: real click listener, not inline onclick
+      document.querySelectorAll(".dl").forEach(btn=>{
+        if(btn.dataset.done) return;
+        btn.dataset.done = "1";
+        btn.addEventListener("click", ()=> showDL(btn.dataset.id));
+      });
+      document.getElementById("status").innerText = `Showing ${document.querySelectorAll(".card").length} FULL movies • 60min+ only • Scroll for more`;
       page++;
-      if(docs.length < PER_PAGE) allDone = true;
+      if(docs.length < 80) allDone = true;
     }
   }catch(e){
     document.getElementById("status").innerText = "Network blocked Archive.org. Try Mobile Data / try again.";
@@ -132,11 +155,41 @@ function closePlayer(){
   document.body.style.overflow = "auto";
 }
 
-async function showDL(id, btn){
-  let box = document.getElementById("dl-"+id);
+async function showDL(id){
+  let box = document.getElementById("dl-" + id);
+  if(!box) return;
   if(box.style.display==="block"){ box.style.display="none"; return; }
   box.style.display="block";
-  box.innerHTML="Finding 360p / 480p / 720p for your phone...";
+  box.innerHTML = `<div class="dl-title">CHOOSE QUALITY - TAP TO SAVE TO PHONE</div><div style="text-align:center;padding:10px;color:#aaa;font-size:12px">Finding 360p / 480p / 720p...</div>`;
+
   try{
     let r = await fetch(`https://archive.org/metadata/${id}`);
-    let j
+    let j = await r.json();
+    let files = j.files || [];
+    // Only real video files
+    let videos = files.filter(f => f.name && f.name.toLowerCase().endsWith(".mp4"));
+    if(videos.length===0) videos = files.filter(f => f.name && (f.name.toLowerCase().endsWith(".mkv") || f.name.toLowerCase().endsWith(".avi") || f.name.toLowerCase().endsWith(".mov")));
+    
+    if(videos.length===0){
+      box.innerHTML = `<div class="dl-title">CHOOSE QUALITY</div><a href="https://archive.org/download/${id}" target="_blank">⬇ OPEN DOWNLOAD PAGE - TAP FILE TO SAVE</a>`;
+      return;
+    }
+    // Sort small to big = 360p to 720p
+    videos.sort((a,b)=> (a.size||0)-(b.size||0));
+    let small = videos[0];
+    let medium = videos.length > 1 ? videos[Math.floor(videos.length/2)] : null;
+    let big = videos.length > 1 ? videos[videos.length-1] : null;
+
+    let html = `<div class="dl-title">CHOOSE QUALITY - TAP TO SAVE TO PHONE</div>`;
+    if(small) html += `<a href="https://archive.org/download/${id}/${encodeURIComponent(small.name)}" download>⬇ 360p - SMALL / FAST - ${Math.round((small.size||0)/1024/1024)}MB - TAP TO SAVE</a>`;
+    if(medium && medium.name!==small.name) html += `<a href="https://archive.org/download/${id}/${encodeURIComponent(medium.name)}" download>⬇ 480p - MEDIUM - ${Math.round((medium.size||0)/1024/1024)}MB - TAP TO SAVE</a>`;
+    if(big && big.name!==medium.name && big.name!==small.name) html += `<a href="https://archive.org/download/${id}/${encodeURIComponent(big.name)}" download>⬇ 720p - BEST QUALITY - ${Math.round((big.size||0)/1024/1024)}MB - TAP TO SAVE</a>`;
+    html += `<a href="https://archive.org/download/${id}" target="_blank">⬇ SEE ALL FILES</a>`;
+    box.innerHTML = html;
+  }catch(e){
+    box.innerHTML = `<div class="dl-title">CHOOSE QUALITY</div><a href="https://archive.org/download/${id}" target="_blank">⬇ OPEN DOWNLOAD PAGE - TAP FILE TO SAVE</a>`;
+  }
+}
+</script>
+</body>
+</html>
