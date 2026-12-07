@@ -1,1 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KUMESHEN'S LIBRARY | Free Movies & Series</title>
+<style>
+:root{--bg:#0f0f0f;--card:#1a1a1a;--text:#fff;--sub:#aaa;--bar:#0f0f0f;--border:#333}
+@media (prefers-color-scheme: light){
+:root{--bg:#f5f5f5;--card:#ffffff;--text:#111;--sub:#666;--bar:#ffffff;--border:#ddd}
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{background:var(--bg);color:var(--text)}
+a{color:var(--text);text-decoration:none}
+.top{background:var(--bar);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99;border-bottom:1px solid var(--border)}
+.logo{font-weight:900;font-size:19px;color:#E50914;line-height:1}
+.logo span{color:var(--text);font-size:11px;display:block;font-weight:400;letter-spacing:2px;margin-top:2px}
+.mainTabs{display:flex;gap:0;padding:0 14px;background:var(--bar);position:sticky;top:54px;z-index:98}
+.mainTabs button{flex:1;background:none;border:none;border-bottom:3px solid transparent;color:var(--sub);padding:14px 0;font-size:15px;font-weight:800;cursor:pointer}
+.mainTabs button.active{color:var(--text);border-bottom-color:#E50914}
+.hero{position:relative;height:290px;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 14px}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 5%,rgba(0,0,0,.2) 60%,rgba(0,0,0,.4))}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:28px;line-height:1.1}
+.hero p{font-size:13px;color:#ddd;margin:8px 0 14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.heroBtns{display:flex;gap:10px}
+.btnPlay{background:#fff;color:#000;padding:11px 22px;border-radius:6px;font-weight:900;border:2px solid #000;cursor:pointer}
+.btnInfo{background:rgba(100,100,100,.7);color:#fff;padding:11px 18px;border-radius:6px;font-weight:700;border:2px solid #000;cursor:pointer}
+.search{width:calc(100% - 28px);margin:12px 14px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:15px;outline:none}
+.menu{display:flex;gap:8px;overflow-x:auto;padding:0 14px 12px;scrollbar-width:none}
+.menu button{white-space:nowrap;background:var(--card);color:var(--text);border:1px solid var(--border);padding:9px 16px;border-radius:20px;font-size:13px;cursor:pointer}
+.menu button.active{background:#E50914;color:#fff;border-color:#000;font-weight:800}
+.rowTitle{padding:10px 14px 8px;font-size:18px;font-weight:900}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:0 14px 20px}
+.card{background:var(--card);border-radius:10px;overflow:hidden;cursor:pointer;border:1px solid var(--border)}
+.card img{width:100%;height:170px;object-fit:cover;display:block;background:#222}
+.card b{display:block;padding:8px 6px 2px;font-size:12px;line-height:1.2;min-height:32px}
+.card small{display:block;padding:0 6px 8px;color:#E50914;font-size:11px;font-weight:700}
+@media(max-width:600px){.grid{grid-template-columns:1fr 1fr}.card img{height:150px}}
+.dlBtn{background:#E50914 !important;color:#fff !important;border:3px solid #000 !important;border-radius:10px !important;padding:13px !important;font-weight:900 !important;display:block;text-align:center;width:100%;cursor:pointer}
+.qualityRow{display:flex;gap:8px;margin:10px 0}
+.qualityRow button{flex:1;padding:10px 0;border-radius:8px;border:2px solid #000;background:#222;color:#fff;font-weight:800;cursor:pointer}
+.qualityRow button.active{background:#E50914;color:#fff}
+.pageBar{display:flex;gap:10px;justify-content:center;align-items:center;padding:0 14px 24px}
+.pageBar button{background:#E50914;color:#fff;border:3px solid #000;padding:12px 20px;border-radius:20px;font-weight:900;cursor:pointer}
+.pageBar button:disabled{background:#444;opacity:.5}
+.pageBar span{font-weight:800;font-size:14px}
+</style>
+</head>
+<body>
+<div class="top">
+<div class="logo">KUMESHEN'S<span>LIBRARY</span></div>
+<div style="font-size:12px;color:var(--sub)">Free - Legal - Public Domain</div>
+</div>
+<div class="mainTabs">
+<button id="tabMovies" class="active" onclick="switchType('movies')">🎬 MOVIES</button>
+<button id="tabSeries" onclick="switchType('series')">📺 SERIES</button>
+</div>
+<div id="hero" class="hero" style="background-image:url('https://archive.org/services/img/night_of_the_living_dead')">
+<h1 id="heroTitle">Night of the Living Dead</h1>
+<p id="heroDesc">Classic public domain horror. The original zombie movie that started it all.</p>
+<div class="heroBtns"><button class="btnPlay" onclick="playHero()">▶ Play</button><button class="btnInfo" onclick="showInfo()">ⓘ More Info</button></div>
+</div>
+<div style="padding:0 14px">
+<input id="searchBox" class="search" placeholder="Search ALL of Archive.org..." oninput="doSearch(this.value)">
+</div>
+<div class="menu" id="menu"></div>
+<div class="rowTitle" id="rowTitle">Trending Movies</div>
+<div id="status" style="text-align:center;color:var(--sub);padding:10px;font-size:13px">Loading free movies...</div>
+<div class="grid" id="grid"></div>
+<div class="pageBar">
+<button id="prevBtn" onclick="prevPage()" disabled>← Prev</button>
+<span id="pageInfo">Page 1 - 30 per page</span>
+<button id="nextBtn" onclick="nextPage()">Next →</button>
+</div>
+<div id="playerSection" style="display:none;padding:0 14px 20px">
+<div style="background:#111;border:1px solid #333;border-radius:12px;overflow:hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#000">
+<b id="playerTitle" style="color:#fff;font-size:15px">Now Playing</b>
+<button onclick="closePlayer()" style="background:#E50914;color:#fff;border:2px solid #000;padding:8px 14px;border-radius:8px;font-weight:900;cursor:pointer">✕ Close</button>
+</div>
+<iframe id="mainVideo" src="" style="width:100%;height:340px;background:#000;display:block;border:0" allowfullscreen allow="autoplay; fullscreen"></iframe>
+<div style="padding:14px">
+<p id="playerDesc" style="color:#ccc;font-size:13px;line-height:1.5"></p>
+<div id="playerFallback" style="display:none;margin-top:10px;background:#222;padding:10px;border-radius:8px">
+<p style="color:#fff;font-size:13px">Player not loading? Tap below:</p>
+<a id="playerFallbackLink" href="#" target="_blank" style="display:block;background:#fff;color:#000;text-align:center;padding:10px;border-radius:8px;font-weight:900;margin-top:8px;border:2px solid #000">▶ OPEN IN ARCHIVE.ORG PLAYER</a>
+</div>
+<h3 style="color:#fff;margin:14px 0 4px;font-size:15px">⬇ Download</
+<script>
+function buildMenu(){
+ const m = document.getElementById('menu');
+ const list = CATS[currentType];
+ m.innerHTML = list.map(c => `<button class="${c.id===currentCat?'active':''}" onclick="loadCat('${c.id}',this)">${c.label}</button>`).join('');
+}
 
+function switchType(type){
+ currentType = type;
+ currentCat = 'all';
+ currentPage = 1;
+ searchTerm = '';
+ document.getElementById('searchBox').value = '';
+ document.getElementById('tabMovies').className = type==='movies' ? 'active' : '';
+ document.getElementById('tabSeries').className = type==='series' ? 'active' : '';
+ document.getElementById('rowTitle').textContent = type==='movies' ? 'Trending Movies' : 'Trending Series';
+ document.getElementById('searchBox').placeholder = type==='movies' ? 'Search ALL movies on Archive.org...' : 'Search ALL series on Archive.org...';
+ buildMenu();
+ loadItems();
+}
+
+function loadCat(id, btn){
+ currentCat = id;
+ currentPage = 1;
+ document.querySelectorAll('#menu button').forEach(b=>b.classList.remove('active'));
+ if(btn) btn.classList.add('active');
+ const label = CATS[currentType].find(c=>c.id===id)?.label || 'Trending';
+ document.getElementById('rowTitle').textContent = label + (currentType==='movies' ? ' Movies' : ' Series');
+ loadItems();
+}
+
+function doSearch(val){
+ searchTerm = val.trim().toLowerCase();
+ clearTimeout(searchTimer);
+ searchTimer = setTimeout(()=>{
+  currentPage = 1;
+  if(searchTerm) document.getElementById
+<script>
+function openItemByIndex(idx){
+ const item = allItems[idx];
+ if(!item) return;
+ currentItem = item;
+ document.getElementById('infoImg').src = item.thumb;
+ document.getElementById('infoTitle').textContent = item.title;
+ document.getElementById('infoDesc').textContent = item.desc + ' Year: ' + item.year + '. Quality: Up to 1080p where available on Archive.org.';
+ document.getElementById('infoSection').style.display = 'block';
+ document.getElementById('infoSection').scrollIntoView({behavior:'smooth'});
+}
+// Keep old name working if anything still calls it
+function openItem(id){
+ let idx = allItems.findIndex(x=>x.id===id);
+ if(idx>=0) openItemByIndex(idx);
+}
+
+function closeInfo(){ document.getElementById('infoSection').style.display='none'; }
+function playFromInfo(){ closeInfo(); playItem(currentItem); }
+function playHero(){
+ let heroId = allItems[0] ? allItems[0].id : 'night_of_the_living_dead';
+ playItem(allItems[0] || {id:heroId, title:'Night of the Living Dead', desc:'Classic horror', thumb:'https://archive.org/services/img/night_of_the_living_dead'});
+}
+function showInfo(){
+ if(allItems[0]) openItemByIndex(0);
+}
+
+function playItem(item){
+ if(!item) return;
+ currentItem = item;
+ closeInfo();
+ document.getElementById('playerTitle').textContent = '▶ ' + item.title;
+ document.getElementById('playerDesc').textContent = item.desc;
+ const video = document.getElementById('mainVideo');
+ // FIXED: use https embed + fallback link if iframe is blocked
+ video.src = 'https://archive.org/embed/' + item.id;
+ document.getElementById('playerFallback').style.display = 'block';
+ document.getElementById('playerFallbackLink').href = 'https://archive.org/details/' + item.id;
+ document.getElementById('playerSection').style.display = 'block';
+ document.getElementById('playerSection').scrollIntoView({behavior:'smooth'});
+ const epBox = document.getElementById('episodeBox');
+ if(currentType==='series'){
+  epBox.style.display = 'block';
+  document.getElementById('episodeList').innerHTML = [1,2,3,4,5,6].map(n=>`
+   <div onclick="playEpisode(${n})" style="display:flex;justify-content:space-between;align-items:center;background:#222;padding:12px;border-radius:8px;margin-bottom:8px;cursor:pointer;border:1px solid #000">
+    <div><b style="color:#fff;font-size:13px">Episode ${n} - ${esc(item.title)}</b><div style="color:#888;font-size:11px">Season 1 - Public Domain - Use player to pick episode</div></div>
+    <span style="background:#E50914;color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:900;border:2px solid #000">▶ Play</span>
+   </div>
+  `).join('');
+ } else {
+  epBox.style.display = 'none';
+ }
+ updateDownloadLink();
+}
+
+function playEpisode(n){
+ if(!currentItem) return;
+ document.getElementById('playerTitle').textContent = '▶ ' + currentItem.title + ' - Episode ' + n;
+ const video = document.getElementById('mainVideo');
+ video.src = 'https://archive.org/embed/' + currentItem.id;
+ document.getElementById('playerSection').scrollIntoView({behavior:'smooth'});
+}
+
+function closePlayer(){
+ document.getElementById('mainVideo').src = '';
+ document.getElementById('playerSection').style.display='none';
+}
+
+function setQuality(q, btn){
+ selectedQuality = q;
+ document.querySelectorAll('#qualityRow button').forEach(b=>b.classList.remove('active'));
+ if(btn) btn.classList.add('active');
+ updateDownloadLink();
+}
+
+function updateDownloadLink(){
+ if(!currentItem) return;
+ const link = document.getElementById('downloadLink');
+ // FIXED: goes to /details/ page - that page ALWAYS has files, /download/ alone sometimes 404s
+ link.href = 'https://archive.org/details/' + currentItem.id;
+ link.textContent = '⬇ DOWNLOAD IN ' + selectedQuality.toUpperCase() + ' - OPEN FILES';
+ document.getElementById('dlNote').textContent = 'Downloading ' + currentItem.title + ' - pick ' + selectedQuality + ' file on the Archive.org page that opens.';
+}
+</script>
+<script>
+window.addEventListener('load', ()=>{
+ buildMenu();
+ loadItems();
+});
+</script>
+</body>
+</html>
