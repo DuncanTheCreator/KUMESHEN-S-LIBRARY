@@ -6,7 +6,7 @@
 <title>KUMESHEN'S LIBRARY</title>
 <meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="https://archive.org/services/img/night_of_the_living_dead">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 *{box-sizing:border-box} body{background:#000;color:#fff;font-family:Arial;margin:0;padding:0}
 header{position:sticky;top:0;background:#000;padding:12px;text-align:center;border-bottom:2px solid #e50914;z-index:10}
@@ -67,7 +67,42 @@ async function loadMovies(reset = false){
         card.className="card";
         card.innerHTML = `
           <img src="https://archive.org/services/img/${m.identifier}" loading="lazy">
-          <b>${(m.title||m.identifier).substring(0,45
+          <b>${(m.title||m.identifier).substring(0,45)}</b>
+          <div class="year">${m.year||"2020-2026"} • FREE</div>
+          <a class="btn watch" href="https://archive.org/details/${m.identifier}" target="_blank">▶ WATCH NOW</a>
+          <div class="btn dl" onclick="showDL('${m.identifier}', this)">⬇ DOWNLOAD</div>
+          <div class="dl-box" id="dl-${m.identifier}"></div>
+        `;
+        document.getElementById("grid").appendChild(card);
+      });
+      document.getElementById("status").innerText = `Showing ${document.querySelectorAll(".card").length} movies • 2020-2026 • Scroll for more`;
+      page++;
+      if(docs.length < PER_PAGE) allDone = true;
+    }
+  }catch(e){
+    document.getElementById("status").innerText = "Network blocked Archive.org. Try Mobile Data / try again.";
+  }
+  loading = false;
+  document.getElementById("loader").style.display="none";
+}
+
+let timer;
+document.getElementById("search").addEventListener("input", e=>{
+  clearTimeout(timer);
+  timer = setTimeout(()=>{
+    currentQ = e.target.value.trim();
+    loadMovies(true);
+  }, 600);
+});
+
+window.addEventListener("scroll", ()=>{
+  if(window.innerHeight + window.scrollY >= document.body.scrollHeight - 500){
+    loadMovies();
+  }
+});
+
+loadMovies();
+</script>
 <script>
 async function showDL(id, btn){
   let box = document.getElementById("dl-"+id);
@@ -85,4 +120,19 @@ async function showDL(id, btn){
       return;
     }
     videos.sort((a,b)=> (a.size||0)-(b.size||0));
-    let small = videos
+    let small = videos[0];
+    let medium = videos[Math.floor(videos.length/2)];
+    let big = videos[videos.length-1];
+    let html = "";
+    if(small) html += `<a href="https://archive.org/download/${id}/${encodeURIComponent(small.name)}" download>⬇ 360p - Small / Fast</a>`;
+    if(medium && medium.name!==small.name) html += `<a href="https://archive.org/download/${id}/${encodeURIComponent(medium.name)}" download>⬇ 480p - Medium</a>`;
+    if(big && big.name!==medium.name) html += `<a href="https://archive.org/download/${id}/${encodeURIComponent(big.name)}" download>⬇ 720p - Best Quality</a>`;
+    html += `<a href="https://archive.org/download/${id}" target="_blank">⬇ See All Files</a>`;
+    box.innerHTML = html;
+  }catch(e){
+    box.innerHTML = `<a href="https://archive.org/download/${id}" target="_blank">⬇ OPEN DOWNLOAD PAGE</a>`;
+  }
+}
+</script>
+</body>
+</html>
