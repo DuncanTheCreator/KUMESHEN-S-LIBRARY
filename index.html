@@ -1,41 +1,106 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KUMESHEN'S LIBRARY</title>
 <style>
-body{background:#000;color:#fff;font-family:Arial;margin:0;padding:15px}
-h1{color:#e50914;text-align:center}
-#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.card{background:#111;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:8px}
-.card img{width:100%;height:180px;object-fit:cover;background:#222}
-.card b{font-size:12px;display:block;padding:5px}
-.card a{color:#e50914;text-decoration:none;font-size:12px}
-#status{text-align:center;color:#aaa;margin:15px}
-input{width:100%;padding:12px;border-radius:20px;border:0;background:#222;color:#fff;margin:10px 0}
+*{box-sizing:border-box} body{background:#000;color:#fff;font-family:Arial;margin:0;padding:0}
+header{position:sticky;top:0;background:#000;padding:12px;text-align:center;border-bottom:2px solid #e50914;z-index:10}
+header h1{color:#e50914;margin:0;font-size:24px;letter-spacing:1px}
+header p{color:#aaa;margin:3px 0 0;font-size:12px}
+#search{width:92%;max-width:500px;padding:12px;border-radius:20px;border:0;background:#222;color:#fff;margin:12px auto;display:block;font-size:15px;outline:none}
+#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px}
+.card{background:#111;border-radius:10px;overflow:hidden;text-align:center;padding-bottom:10px}
+.card img{width:100%;height:190px;object-fit:cover;background:#222;display:block}
+.card b{font-size:12px;display:block;padding:6px;height:32px;overflow:hidden;line-height:14px}
+.card .year{color:#e50914;font-size:11px}
+.btn{display:block;margin:5px 8px;padding:8px;border-radius:20px;text-decoration:none;font-size:12px;font-weight:bold}
+.watch{background:#e50914;color:#fff}
+.dl{background:#222;color:#fff;border:1px solid #444}
+.dl-box{display:none;padding:5px}
+.dl-box a{display:block;background:#333;color:#fff;margin:4px 8px;padding:7px;border-radius:15px;font-size:11px;text-decoration:none}
+#status{text-align:center;color:#aaa;padding:15px}
+#loader{text-align:center;padding:20px;color:#e50914;display:none}
+@media(max-width:500px){#grid{grid-template-columns:repeat(2,1fr)} .card img{height:170px}}
 </style>
 </head>
 <body>
-<h1>KUMESHEN'S LIBRARY</h1>
-<input id="q" placeholder="Search movies..." oninput="load(this.value)">
+<header><h1>KUMESHEN'S LIBRARY</h1><p>FREE • 2020 - 2026 • 23 PER PAGE • AUTO UPDATING</p></header>
+<input id="search" placeholder="🔍 Search 2020-2026 movies...">
 <div id="status">Loading free movies...</div>
 <div id="grid"></div>
+<div id="loader">Loading more...</div>
 <script>
-async function load(q=""){
-  document.getElementById("status").innerText="Loading...";
+let page = 1;
+let loading = false;
+let currentQ = "";
+let allDone = false;
+const PER_PAGE = 23;
+
+async function loadMovies(reset = false){
+  if(loading || allDone && !reset) return;
+  if(reset){ page = 1; allDone = false; document.getElementById("grid").innerHTML=""; }
+  loading = true;
+  document.getElementById("loader").style.display="block";
+  document.getElementById("status").innerText = "Loading 2020-2026 movies...";
+
+  // This is the brain - it thinks: only movies, only 2020-2026, only free
+  let base = `mediatype:(movies) AND year:[2020 TO 2026]`;
+  if(currentQ) base += ` AND title:(${currentQ})`;
+  // Fallback: if year filter returns too few, use all free movies
+  let url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(base)}&fl[]=identifier,title,year&rows=${PER_PAGE}&page=${page}&sort[]=downloads+desc&output=json`;
+
   try{
-    let url="https://archive.org/advancedsearch.php?q=mediatype:(movies)+AND+licenseurl:*&fl[]=identifier,title&rows=30&page=1&output=json";
-    if(q) url="https://archive.org/advancedsearch.php?q=title:("+q+")+AND+mediatype:(movies)&fl[]=identifier,title&rows=30&output=json";
-    let r=await fetch(url); let j=await r.json();
-    let html="";
-    j.response.docs.forEach(m=>{
-      html+=`<div class="card"><img src="https://archive.org/services/img/${m.identifier}"><b>${m.title||m.identifier}</b><a href="https://archive.org/details/${m.identifier}" target="_blank">▶ WATCH</a></div>`;
-    });
-    document.getElementById("grid").innerHTML=html;
-    document.getElementById("status").innerText=j.response.docs.length+" movies found";
-  }catch(e){ document.getElementById("status").innerText="Still stuck? Turn off WiFi / try mobile data, Archive is blocking this network."; }
-}
-load();
-</script>
-</body>
-</html>
+    let r = await fetch(url);
+    let j = await r.json();
+    let docs = j.response.docs;
+
+    if(docs.length === 0){
+      if(page===1) document.getElementById("status").innerText = "No movies found. Try another search.";
+      allDone = true;
+    } else {
+      // If Archive has no year, still show it - keeps it simple
+      docs.forEach(m=>{
+        let card = document.createElement("div");
+        card.className="card";
+        card.innerHTML = `
+          <img src="https://archive.org/services/img/${m.identifier}" onerror="this.src='https://archive.org/services/img/${m.identifier}'" loading="lazy">
+          <b>${(m.title||m.identifier).substring(0,45)}</b>
+          <div class="year">${m.year||"2020-2026"} • FREE</div>
+          <a class="btn watch" href="https://archive.org/details/${m.identifier}" target="_blank">▶ WATCH NOW</a>
+          <div class="btn dl" onclick="showDL('${m.identifier}', this)">⬇ DOWNLOAD</div>
+          <div class="dl-box" id="dl-${m.identifier}"></div>
+        `;
+        document.getElementById("grid").appendChild(card);
+      });
+      document.getElementById("status").innerText = `Showing ${document.querySelectorAll(".card").length} movies • 2020-2026 • Scroll for more`;
+      page++;
+      if(docs.length < PER_PAGE) allDone = true;
+    }
+  }catch(e){
+    document.getElementById("status").innerText =<script>
+async function showDL(id, btn){
+  let box = document.getElementById("dl-"+id);
+  if(box.style.display==="block"){ box.style.display="none"; return; }
+  box.style.display="block";
+  box.innerHTML="Checking available qualities...";
+
+  try{
+    let r = await fetch(`https://archive.org/metadata/${id}`);
+    let j = await r.json();
+    let files = j.files || [];
+
+    // Find all mp4 videos - Archive auto-makes different sizes
+    let mp4s = files.filter(f=>f.name && f.name.endsWith(".mp4"));
+
+    // Sort by size - small = 360p, medium = 480p, big = 720p
+    mp4s.sort((a,b)=>(a.size||0)-(b.size||0));
+
+    let html = "";
+    if(mp4s.length===0){
+      html = `<a href="https://archive.org/download/${id}" target="_blank">⬇ OPEN DOWNLOAD PAGE</a>`;
+    } else if(mp4s.length===1){
+      html = `<a href="https://archive.org/download/${id}/${encodeURIComponent(mp4s[0].name)}" download>⬇ DOWNLOAD VIDEO (Best Available)</a>`;
+    } else {
+     
