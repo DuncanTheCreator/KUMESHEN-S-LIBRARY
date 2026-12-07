@@ -18,22 +18,36 @@ header p{color:#aaa;margin:3px 0 0;font-size:12px}
 .card img{width:100%;height:190px;object-fit:cover;background:#222;display:block}
 .card b{font-size:12px;display:block;padding:6px;height:32px;overflow:hidden;line-height:14px}
 .card .year{color:#e50914;font-size:11px}
-.btn{display:block;margin:5px 8px;padding:8px;border-radius:20px;text-decoration:none;font-size:12px;font-weight:bold}
-.watch{background:#e50914;color:#fff}
+.btn{display:block;margin:5px 8px;padding:8px;border-radius:20px;text-decoration:none;font-size:12px;font-weight:bold;text-align:center}
+.watch{background:#e50914;color:#fff;border:0;cursor:pointer;width:calc(100% - 16px)}
 .dl{background:#222;color:#fff;border:1px solid #444;cursor:pointer}
 .dl-box{display:none;padding:5px}
-.dl-box a{display:block;background:#333;color:#fff;margin:4px 8px;padding:7px;border-radius:15px;font-size:11px;text-decoration:none}
+.dl-box a{display:block;background:#333;color:#fff;margin:4px 8px;padding:7px;border-radius:15px;font-size:11px;text-decoration:none;text-align:center}
 #status{text-align:center;color:#aaa;padding:15px}
 #loader{text-align:center;padding:20px;color:#e50914;display:none}
-@media(max-width:500px){#grid{grid-template-columns:repeat(2,1fr)} .card img{height:170px}}
+#player{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.97);z-index:99;align-items:center;justify-content:center}
+#player-box{width:96%;max-width:700px;background:#111;border-radius:12px;overflow:hidden;border:1px solid #333}
+#player-top{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#000}
+#player-top b{font-size:13px;color:#fff}
+#player-top button{background:#e50914;color:#fff;border:0;padding:8px 12px;border-radius:20px;font-weight:bold}
+#player-frame{width:100%;height:380px;border:0;background:#000}
+#player-dl{display:block;text-align:center;background:#e50914;color:#fff;text-decoration:none;padding:12px;font-weight:bold;font-size:13px}
+@media(max-width:500px){#grid{grid-template-columns:repeat(2,1fr)} .card img{height:170px} #player-frame{height:260px}}
 </style>
 </head>
 <body>
-<header><h1>KUMESHEN'S LIBRARY</h1><p>FREE • 2020 - 2026 • 23 PER PAGE • AUTO UPDATING</p></header>
+<header><h1>KUMESHEN'S LIBRARY</h1><p>FREE • 2020 - 2026 • 23 PER PAGE • WATCH IN APP • DOWNLOAD TO PHONE</p></header>
 <input id="search" placeholder="🔍 Search 2020-2026 movies...">
 <div id="status">Loading free movies...</div>
 <div id="grid"></div>
 <div id="loader">Loading more...</div>
+<div id="player">
+  <div id="player-box">
+    <div id="player-top"><b id="player-title">Now Playing</b><button onclick="closePlayer()">✕ CLOSE</button></div>
+    <iframe id="player-frame" src="" allowfullscreen></iframe>
+    <a id="player-dl" href="#" target="_blank">⬇ DOWNLOAD THIS MOVIE TO PHONE</a>
+  </div>
+</div>
 <script>
 let page = 1;
 let loading = false;
@@ -63,19 +77,20 @@ async function loadMovies(reset = false){
       allDone = true;
     } else {
       docs.forEach(m=>{
+        let safeTitle = (m.title||m.identifier).replace(/'/g,"").substring(0,45);
         let card = document.createElement("div");
         card.className="card";
         card.innerHTML = `
-          <img src="https://archive.org/services/img/${m.identifier}" loading="lazy">
+          <img src="https://archive.org/services/img/${m.identifier}" loading="lazy" onclick="openPlayer('${m.identifier}','${safeTitle}')">
           <b>${(m.title||m.identifier).substring(0,45)}</b>
           <div class="year">${m.year||"2020-2026"} • FREE</div>
-          <a class="btn watch" href="https://archive.org/details/${m.identifier}" target="_blank">▶ WATCH NOW</a>
-          <div class="btn dl" onclick="showDL('${m.identifier}', this)">⬇ DOWNLOAD</div>
+          <button class="btn watch" onclick="openPlayer('${m.identifier}','${safeTitle}')">▶ WATCH IN APP</button>
+          <div class="btn dl" onclick="showDL('${m.identifier}', this)">⬇ DOWNLOAD TO PHONE</div>
           <div class="dl-box" id="dl-${m.identifier}"></div>
         `;
         document.getElementById("grid").appendChild(card);
       });
-      document.getElementById("status").innerText = `Showing ${document.querySelectorAll(".card").length} movies • 2020-2026 • Scroll for more`;
+      document.getElementById("status").innerText = `Showing ${document.querySelectorAll(".card").length} movies • 2020-2026 • Tap poster to watch in app • Scroll for more`;
       page++;
       if(docs.length < PER_PAGE) allDone = true;
     }
@@ -104,35 +119,24 @@ window.addEventListener("scroll", ()=>{
 loadMovies();
 </script>
 <script>
+function openPlayer(id, title){
+  document.getElementById("player-title").innerText = title;
+  document.getElementById("player-frame").src = "https://archive.org/embed/" + id;
+  document.getElementById("player-dl").href = "https://archive.org/download/" + id;
+  document.getElementById("player").style.display = "flex";
+  document.body.style.overflow = "hidden";
+}
+function closePlayer(){
+  document.getElementById("player-frame").src = "";
+  document.getElementById("player").style.display = "none";
+  document.body.style.overflow = "auto";
+}
+
 async function showDL(id, btn){
   let box = document.getElementById("dl-"+id);
   if(box.style.display==="block"){ box.style.display="none"; return; }
   box.style.display="block";
-  box.innerHTML="Finding 360p / 480p / 720p...";
+  box.innerHTML="Finding 360p / 480p / 720p for your phone...";
   try{
     let r = await fetch(`https://archive.org/metadata/${id}`);
-    let j = await r.json();
-    let files = j.files || [];
-    let videos = files.filter(f=> f.name && f.name.endsWith(".mp4"));
-    if(videos.length===0) videos = files.filter(f=> f.name && (f.name.includes(".mp4") || f.name.includes(".mkv") || f.name.includes(".avi")));
-    if(videos.length===0){
-      box.innerHTML = `<a href="https://archive.org/download/${id}" target="_blank">⬇ OPEN DOWNLOAD PAGE</a>`;
-      return;
-    }
-    videos.sort((a,b)=> (a.size||0)-(b.size||0));
-    let small = videos[0];
-    let medium = videos[Math.floor(videos.length/2)];
-    let big = videos[videos.length-1];
-    let html = "";
-    if(small) html += `<a href="https://archive.org/download/${id}/${encodeURIComponent(small.name)}" download>⬇ 360p - Small / Fast</a>`;
-    if(medium && medium.name!==small.name) html += `<a href="https://archive.org/download/${id}/${encodeURIComponent(medium.name)}" download>⬇ 480p - Medium</a>`;
-    if(big && big.name!==medium.name) html += `<a href="https://archive.org/download/${id}/${encodeURIComponent(big.name)}" download>⬇ 720p - Best Quality</a>`;
-    html += `<a href="https://archive.org/download/${id}" target="_blank">⬇ See All Files</a>`;
-    box.innerHTML = html;
-  }catch(e){
-    box.innerHTML = `<a href="https://archive.org/download/${id}" target="_blank">⬇ OPEN DOWNLOAD PAGE</a>`;
-  }
-}
-</script>
-</body>
-</html>
+    let j
