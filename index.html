@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>KUMESHEN'S LIBRARY | Free Movies & Series</title>
 <style>
-/* 5. AUTO LIGHT / DARK - follows your phone */
 :root{--bg:#0f0f0f;--card:#1a1a1a;--text:#fff;--sub:#aaa;--bar:#0f0f0f;--border:#333}
 @media (prefers-color-scheme: light){
 :root{--bg:#f5f5f5;--card:#ffffff;--text:#111;--sub:#666;--bar:#ffffff;--border:#ddd}
@@ -38,7 +37,6 @@ a{color:var(--text);text-decoration:none}
 .card b{display:block;padding:8px 6px 2px;font-size:12px;line-height:1.2;min-height:32px}
 .card small{display:block;padding:0 6px 8px;color:#E50914;font-size:11px;font-weight:700}
 @media(max-width:600px){.grid{grid-template-columns:1fr 1fr}.card img{height:150px}}
-/* 2. DOWNLOAD BUTTON - RED + BLACK OUTLINE */
 .dlBtn{background:#E50914 !important;color:#fff !important;border:3px solid #000 !important;border-radius:10px !important;padding:13px !important;font-weight:900 !important;display:block;text-align:center;width:100%;cursor:pointer}
 .qualityRow{display:flex;gap:8px;margin:10px 0}
 .qualityRow button{flex:1;padding:10px 0;border-radius:8px;border:2px solid #000;background:#222;color:#fff;font-weight:800;cursor:pointer}
@@ -46,7 +44,6 @@ a{color:var(--text);text-decoration:none}
 </style>
 </head>
 <body>
-<!-- 7. 18+ AGE GATE -->
 <div id="ageGate" style="position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
 <div style="background:#1a1a1a;border-radius:16px;padding:28px 20px;text-align:center;max-width:360px;width:100%;border:2px solid #E50914">
 <div style="font-size:40px">🔞</div>
@@ -56,34 +53,28 @@ a{color:var(--text);text-decoration:none}
 <button onclick="kickOut()" style="display:block;width:100%;background:#333;color:#fff;border:2px solid #000;padding:12px;border-radius:10px;font-weight:700;font-size:14px;margin-top:10px;cursor:pointer">NO, I AM UNDER 18</button>
 </div>
 </div>
-
 <div class="top">
 <div class="logo">KUMESHEN'S<span>LIBRARY</span></div>
 <div style="font-size:12px;color:var(--sub)">Free • Legal • Public Domain</div>
 </div>
-
-<!-- 1. MOVIES & SERIES SEPARATE -->
 <div class="mainTabs">
 <button id="tabMovies" class="active" onclick="switchType('movies')">🎬 MOVIES</button>
 <button id="tabSeries" onclick="switchType('series')">📺 SERIES</button>
 </div>
-
 <div id="hero" class="hero" style="background-image:url('https://archive.org/download/night_of_the_living_dead/night_of_the_living_dead.jpg')">
 <h1 id="heroTitle">Night of the Living Dead</h1>
 <p id="heroDesc">Classic public domain horror. The original zombie movie that started it all.</p>
 <div class="heroBtns"><button class="btnPlay" onclick="playHero()">▶ Play</button><button class="btnInfo" onclick="showInfo()">ⓘ More Info</button></div>
 </div>
-
 <div style="padding:0 14px">
 <input id="searchBox" class="search" placeholder="🔍 Search in Kumeshen's Library..." oninput="doSearch(this.value)">
 </div>
-
 <div class="menu" id="menu"></div>
 <div class="rowTitle" id="rowTitle">🔥 Trending Movies</div>
 <div id="status" style="text-align:center;color:var(--sub);padding:10px;font-size:13px">Loading free movies...</div>
 <div class="grid" id="grid"></div>
 <div style="text-align:center;padding:0 0 20px"><button id="loadMore" onclick="loadMore()" style="background:#E50914;color:#fff;border:3px solid #000;padding:12px 24px;border-radius:20px;font-weight:900;cursor:pointer">Load More →</button></div>
-<!-- PLAYER POPUP - Netflix style -->
+<!-- PLAYER POPUP -->
 <div id="playerModal" style="display:none;position:fixed;inset:0;background:#000;z-index:1000;flex-direction:column">
 <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#000">
 <b id="playerTitle" style="color:#fff;font-size:15px">Now Playing</b>
@@ -92,27 +83,20 @@ a{color:var(--text);text-decoration:none}
 <video id="mainVideo" controls playsinline style="width:100%;background:#000;flex:1;max-height:60vh" poster=""></video>
 <div style="background:#111;padding:14px;overflow-y:auto">
 <p id="playerDesc" style="color:#ccc;font-size:13px;line-height:1.5"></p>
-
-<!-- 4. DOWNLOAD QUALITY SELECTOR -->
 <h3 style="color:#fff;margin:14px 0 4px;font-size:15px">⬇ Download Quality</h3>
-<p style="color:#888;font-size:12px;margin-bottom:8px">Pick a quality, then tap the red download button. If a quality is not available for this title, it will use the closest one.</p>
+<p style="color:#888;font-size:12px;margin-bottom:8px">Pick a quality, then tap the red download button.</p>
 <div class="qualityRow" id="qualityRow">
 <button onclick="setQuality('360p',this)" data-q="360p">360p</button>
 <button onclick="setQuality('480p',this)" data-q="480p">480p</button>
 <button onclick="setQuality('720p',this)" class="active" data-q="720p">720p</button>
 <button onclick="setQuality('1080p',this)" data-q="1080p">1080p</button>
 </div>
-
-<!-- 2. RED DOWNLOAD BUTTON + BLACK OUTLINE -->
 <a id="downloadLink" class="dlBtn" href="#" download>⬇ DOWNLOAD IN 720p</a>
 <p id="dlNote" style="color:#888;font-size:11px;text-align:center;margin-top:8px">Download saves to your phone - watch offline anytime.</p>
-
-<!-- SERIES EPISODES - only shows for Series -->
 <div id="episodeBox" style="display:none;margin-top:16px">
 <h3 style="color:#fff;font-size:15px;margin-bottom:8px">📺 Episodes</h3>
 <div id="episodeList"></div>
 </div>
-
 </div>
 </div>
 
@@ -127,7 +111,6 @@ a{color:var(--text);text-decoration:none}
 </div>
 </div>
 <script>
-// ===== KUMESHEN'S LIBRARY - DATA =====
 let currentType = 'movies';
 let currentCat = 'all';
 let currentPage = 1;
@@ -136,51 +119,136 @@ let selectedQuality = '720p';
 let currentItem = null;
 let searchTerm = '';
 
-// 1. MOVIES & SERIES SEPARATE - different collections
 const CATS = {
 movies: [
  {id:'all', label:'🔥 Trending'},
  {id:'classic', label:'🎬 Classic Movies'},
- {id:'scifi', label:'
-<script>
-// ===== PLAYER & DOWNLOAD =====
+ {id:'scifi', label:'👽 Sci-Fi'},
+ {id:'horror', label:'👻 Horror'},
+ {id:'comedy', label:'😂 Comedy'},
+ {id:'action', label:'💥 Action'},
+ {id:'cartoons', label:'🎨 Cartoons'},
+ {id:'docs', label:'📚 Documentaries'}
+],
+series: [
+ {id:'all', label:'🔥 Trending Series'},
+ {id:'classic_tv', label:'📺 Classic TV'},
+ {id:'scifi_series', label:'👽 Sci-Fi Series'},
+ {id:'comedy_series', label:'😂 Comedy Series'},
+ {id:'cartoons_series', label:'🎨 Cartoon Series'},
+ {id:'docs_series', label:'📚 Docu Series'}
+]
+};
 
+const MOVIE_DATA = {
+all: ['night_of_the_living_dead','Nosferatu','Charade','The_General','Metropolis','His_Girl_Friday','Plan_9_from_Outer_Space','The_Little_Shop_of_Horrors','Carnival_of_Souls','Dementia_13'],
+classic: ['The_General','Metropolis','Charade','His_Girl_Friday','Nosferatu','The_Cabinet_of_Dr_Caligari','Safety_Last','The_Kid'],
+scifi: ['Plan_9_from_Outer_Space','The_Day_the_Earth_Stood_Still','Invasion_of_the_Body_Snatchers','The_Brain_That_Wouldnt_Die','Teenagers_from_Outer_Space'],
+horror: ['night_of_the_living_dead','Nosferatu','Carnival_of_Souls','Dementia_13','The_Little_Shop_of_Horrors','House_on_Haunted_Hill'],
+comedy: ['The_General','His_Girl_Friday','Charade','The_Kid','Safety_Last'],
+action: ['The_General','The_Mark_of_Zorro','Captain_Kidd'],
+cartoons: ['Popeye','Betty_Boop','Superman_Cartoons','Felix_the_Cat'],
+docs: ['The_River','Night_Mail','Nanook_of_the_North']
+};
+
+const SERIES_DATA = {
+all: ['The_Twilight_Zone','Dragnet','The_Andy_Griffith_Show','Bonanza','The_Dick_Van_Dyke_Show','I_Love_Lucy'],
+classic_tv: ['The_Twilight_Zone','Dragnet','The_Andy_Griffith_Show','Bonanza','Perry_Mason'],
+scifi_series: ['The_Twilight_Zone','The_Outer_Limits','Flash_Gordon'],
+comedy_series: ['The_Dick_Van_Dyke_Show','I_Love_Lucy','The_Andy_Griffith_Show','The_Honeymooners'],
+cartoons_series: ['Popeye','Betty_Boop','Superman_Cartoons','Felix_the_Cat'],
+docs_series: ['The_World_At_War','Victory_At_Sea']
+};
+
+function buildMenu(){
+ const m = document.getElementById('menu');
+ const list = CATS[currentType];
+ m.innerHTML = list.map(c => `<button class="${c.id===currentCat?'active':''}" onclick="loadCat('${c.id}',this)">${c.label}</button>`).join('');
+}
+
+function switchType(type){
+ currentType = type;
+ currentCat = 'all';
+ currentPage = 1;
+ document.getElementById('tabMovies').className = type==='movies' ? 'active' : '';
+ document.getElementById('tabSeries').className = type==='series' ? 'active' : '';
+ document.getElementById('rowTitle').textContent = type==='movies' ? '🔥 Trending Movies' : '🔥 Trending Series';
+ document.getElementById('searchBox').placeholder = type==='movies' ? '🔍 Search Movies...' : '🔍 Search Series...';
+ buildMenu();
+ loadItems();
+}
+
+function loadCat(id, btn){
+ currentCat = id;
+ currentPage = 1;
+ document.querySelectorAll('#menu button').forEach(b=>b.classList.remove('active'));
+ if(btn) btn.classList.add('active');
+ const label = CATS[currentType].find(c=>c.id===id)?.label || 'Trending';
+ document.getElementById('rowTitle').textContent = label + (currentType==='movies' ? ' Movies' : ' Series');
+ loadItems();
+}
+
+function doSearch(val){
+ searchTerm = val.toLowerCase();
+ renderGrid();
+}
+
+function loadItems(){
+ const source = currentType==='movies' ? MOVIE_DATA : SERIES_DATA;
+ const ids = source[currentCat] || source['all'];
+ allItems = ids.map(id => ({
+  id: id,
+  title: id.replace(/_/g,' '),
+  year: currentType==='movies' ? 'Classic • Public Domain' : 'Classic TV • Public Domain',
+  thumb: `https://archive.org/download/${id}/${id}.jpg`,
+  thumb2: `https://archive.org/services/img/${id}`,
+  desc: currentType==='movies' ? 'A free public domain movie from Kumeshen\'s Library. Tap to watch or download.' : 'A free public domain series from Kumeshen\'s Library. Tap to see episodes.',
+  video: `https://archive.org/download/${id}/${id}.mp4`
+ }));
+ renderGrid();
+}
+
+function renderGrid(){
+ const grid = document.getElementById('grid');
+ let filtered = allItems.filter(i => !searchTerm || i.title.toLowerCase().includes(searchTerm));
+ if(filtered.length===0){
+  grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--sub);padding:20px">No results. Try another search.</p>';
+  document.getElementById('status').textContent = '';
+  return;
+ }
+ document.getElementById('status').textContent = filtered.length + ' titles found • Tap any title to play';
+ grid.innerHTML = filtered.map(i => `
+  <div class="card" onclick="openItem('${i.id}')">
+   <img src="${i.thumb}" onerror="this.src='${i.thumb2}'" loading="lazy">
+   <b>${i.title}</b>
+   <small>${i.year} • ${currentType==='movies' ? 'Movie' : 'Series'}</small>
+  </div>
+ `).join('');
+}
+</script>
+<script>
 function openItem(id){
  const item = allItems.find(x=>x.id===id);
  if(!item) return;
  currentItem = item;
  document.getElementById('infoImg').src = item.thumb;
  document.getElementById('infoTitle').textContent = item.title;
- document.getElementById('infoDesc').textContent = item.desc + ' Year: Classic. Quality: Up to 1080p where available.';
+ document.getElementById('infoDesc').textContent = item.desc + ' Quality: Up to 1080p where available.';
  document.getElementById('infoModal').style.display = 'flex';
 }
 
 function closeInfo(){ document.getElementById('infoModal').style.display='none'; }
 function playFromInfo(){ closeInfo(); playItem(currentItem); }
-function playHero(){ playItem(allItems[0] || {id:'night_of_the_living_dead', title:'Night of the Living Dead', desc:'Classic horror', video:'https://archive.org/download/night_of_the_living_dead/night_of_the_living_dead.mp4', thumb:''}); }
-function showInfo(){ openItem(allItems[0]?.id); }
-
-function playItem(item){
- if(!item) return;
- currentItem = item;
- document.getElementById('playerTitle').textContent = '▶ ' + item.title;
- document.getElementById('playerDesc').textContent = item.desc;
- const video = document.getElementById('mainVideo');
- video.poster = item.thumb;
- video.src = item.video;
- document.getElementById('playerModal').
+function playHero(){ playItem(allItems[0] || {id:'night_of_the_living_dead', title:'Night of the Living Dead
 <script>
-// ===== 7. 18+ AGE GATE =====
 function enterSite(){
  document.getElementById('ageGate').style.display = 'none';
- localStorage.setItem('kumeshen_age','yes');
- // Start the site
+ try{ localStorage.setItem('kumeshen_age','yes'); }catch(e){}
  buildMenu();
  loadItems();
 }
 
 function kickOut(){
- // Kicks you out if NO
  document.getElementById('ageGate').innerHTML = `
   <div style="background:#1a1a1a;border-radius:16px;padding:28px 20px;text-align:center;max-width:360px;width:100%;border:2px solid #E50914">
    <div style="font-size:40px">🚫</div>
@@ -191,6 +259,15 @@ function kickOut(){
  setTimeout(()=>{ window.location.href='https://www.google.com'; }, 3000);
 }
 
-// On load - check if already verified
 window.addEventListener('load', ()=>{
- if(localStorage.getItem('
+ let verified = null;
+ try{ verified = localStorage.getItem('kumeshen_age'); }catch(e){}
+ if(verified === 'yes'){
+  document.getElementById('ageGate').style.display = 'none';
+ }
+ buildMenu();
+ loadItems();
+});
+</script>
+</body>
+</html>
