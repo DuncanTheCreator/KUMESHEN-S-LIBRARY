@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KUMESHEN'S LIBRARY | Free Movies & Series</title>
+<style>
+/* 5. AUTO LIGHT / DARK - follows your phone */
+:root{--bg:#0f0f0f;--card:#1a1a1a;--text:#fff;--sub:#aaa;--bar:#0f0f0f;--border:#333}
+@media (prefers-color-scheme: light){
+:root{--bg:#f5f5f5;--card:#ffffff;--text:#111;--sub:#666;--bar:#ffffff;--border:#ddd}
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{background:var(--bg);color:var(--text)}
+a{color:var(--text);text-decoration:none}
+.top{background:var(--bar);padding:12px 14px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99;border-bottom:1px solid var(--border)}
+.logo{font-weight:900;font-size:19px;color:#E50914;line-height:1}
+.logo span{color:var(--text);font-size:11px;display:block;font-weight:400;letter-spacing:2px;margin-top:2px}
+.mainTabs{display:flex;gap:0;padding:0 14px;background:var(--bar);position:sticky;top:54px;z-index:98}
+.mainTabs button{flex:1;background:none;border:none;border-bottom:3px solid transparent;color:var(--sub);padding:14px 0;font-size:15px;font-weight:800;cursor:pointer}
+.mainTabs button.active{color:var(--text);border-bottom-color:#E50914}
+.hero{position:relative;height:290px;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 14px}
+.hero::before{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 5%,rgba(0,0,0,.2) 60%,rgba(0,0,0,.4))}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:28px;line-height:1.1}
+.hero p{font-size:13px;color:#ddd;margin:8px 0 14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.heroBtns{display:flex;gap:10px}
+.btnPlay{background:#fff;color:#000;padding:11px 22px;border-radius:6px;font-weight:900;border:2px solid #000;cursor:pointer}
+.btnInfo{background:rgba(100,100,100,.7);color:#fff;padding:11px 18px;border-radius:6px;font-weight:700;border:2px solid #000;cursor:pointer}
+.search{width:calc(100% - 28px);margin:12px 14px;padding:12px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:15px;outline:none}
+.menu{display:flex;gap:8px;overflow-x:auto;padding:0 14px 12px;scrollbar-width:none}
+.menu button{white-space:nowrap;background:var(--card);color:var(--text);border:1px solid var(--border);padding:9px 16px;border-radius:20px;font-size:13px;cursor:pointer}
+.menu button.active{background:#E50914;color:#fff;border-color:#000;font-weight:800}
+.rowTitle{padding:10px 14px 8px;font-size:18px;font-weight:900}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:0 14px 20px}
+.card{background:var(--card);border-radius:10px;overflow:hidden;cursor:pointer;border:1px solid var(--border)}
+.card img{width:100%;height:170px;object-fit:cover;display:block;background:#222}
+.card b{display:block;padding:8px 6px 2px;font-size:12px;line-height:1.2;min-height:32px}
+.card small{display:block;padding:0 6px 8px;color:#E50914;font-size:11px;font-weight:700}
+@media(max-width:600px){.grid{grid-template-columns:1fr 1fr}.card img{height:150px}}
+/* 2. DOWNLOAD BUTTON - RED + BLACK OUTLINE */
+.dlBtn{background:#E50914 !important;color:#fff !important;border:3px solid #000 !important;border-radius:10px !important;padding:13px !important;font-weight:900 !important;display:block;text-align:center;width:100%;cursor:pointer}
+.qualityRow{display:flex;gap:8px;margin:10px 0}
+.qualityRow button{flex:1;padding:10px 0;border-radius:8px;border:2px solid #000;background:#222;color:#fff;font-weight:800;cursor:pointer}
+.qualityRow button.active{background:#E50914;color:#fff}
+</style>
+</head>
+<body>
+<!-- 7. 18+ AGE GATE -->
+<div id="ageGate" style="position:fixed;inset:0;background:#000;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
+<div style="background:#1a1a1a;border-radius:16px;padding:28px 20px;text-align:center;max-width:360px;width:100%;border:2px solid #E50914">
+<div style="font-size:40px">🔞</div>
+<h2 style="color:#fff;margin:10px 0">KUMESHEN'S LIBRARY</h2>
+<p style="color:#ccc;font-size:15px;line-height:1.5">Are you 18 years and over?<br>You must be 18+ to enter this site.</p>
+<button onclick="enterSite()" style="display:block;width:100%;background:#E50914;color:#fff;border:3px solid #000;padding:14px;border-radius:10px;font-weight:900;font-size:16px;margin-top:18px;cursor:pointer">YES, I AM 18+</button>
+<button onclick="kickOut()" style="display:block;width:100%;background:#333;color:#fff;border:2px solid #000;padding:12px;border-radius:10px;font-weight:700;font-size:14px;margin-top:10px;cursor:pointer">NO, I AM UNDER 18</button>
+</div>
+</div>
+
+<div class="top">
+<div class="logo">KUMESHEN'S<span>LIBRARY</span></div>
+<div style="font-size:12px;color:var(--sub)">Free • Legal • Public Domain</div>
+</div>
+
+<!-- 1. MOVIES & SERIES SEPARATE -->
+<div class="mainTabs">
+<button id="tabMovies" class="active" onclick="switchType('movies')">🎬 MOVIES</button>
+<button id="tabSeries" onclick="switchType('series')">📺 SERIES</button>
+</div>
+
+<div id="hero" class="hero" style="background-image:url('https://archive.org/download/night_of_the_living_dead/night_of_the_living_dead.jpg')">
+<h1 id="heroTitle">Night of the Living Dead</h1>
+<p id="heroDesc">Classic public domain horror. The original zombie movie that started it all.</p>
+<div class="heroBtns"><button class="btnPlay" onclick="playHero()">▶ Play</button><button class="btnInfo" onclick="showInfo()">ⓘ More Info</button></div>
+</div>
+
+<div style="padding:0 14px">
+<input id="searchBox" class="search" placeholder="🔍 Search in Kumeshen's Library..." oninput="doSearch(this.value)">
+</div>
+
+<div class="menu" id="menu"></div>
+<div class="rowTitle" id="rowTitle">🔥 Trending Movies</div>
+<div id="status" style="text-align:center;color:var(--sub);padding:10px;font-size:13px">Loading free movies...</div>
+<div class="grid" id="grid"></div>
+<div style="text-align:center;padding:0 0 20px"><button id="loadMore" onclick="loadMore()" style="background:#E50914;color:#fff;border:3px solid #000;padding:12px 24px;border-radius:20px;font-weight:900;cursor:pointer">Load More →</button></div>
+<!-- PLAYER POPUP - Netflix style -->
+<div id="playerModal" style="display:none;position:fixed;inset:0;background:#000;z-index:1000;flex-direction:column">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#000">
+<b id="playerTitle" style="color:#fff;font-size:15px">Now Playing</b>
+<button onclick="closePlayer()" style="background:#E50914;color:#fff;border:2px solid #000;padding:8px 14px;border-radius:8px;font-weight:900;cursor:pointer">✕ Close</button>
+</div>
+<video id="mainVideo" controls playsinline style="width:100%;background:#000;flex:1;max-height:60vh" poster=""></video>
+<div style="background:#111;padding:14px;overflow-y:auto">
+<p id="playerDesc" style="color:#ccc;font-size:13px;line-height:1.5"></p>
+
+<!-- 4. DOWNLOAD QUALITY SELECTOR -->
+<h3 style="color:#fff;margin:14px 0 4px;font-size:15px">⬇ Download Quality</h3>
+<p style="color:#888;font-size:12px;margin-bottom:8px">Pick a quality, then tap the red download button. If a quality is not available for this title, it will use the closest one.</p>
+<div class="qualityRow" id="qualityRow">
+<button onclick="setQuality('360p',this)" data-q="360p">360p</button>
+<button onclick="setQuality('480p',this)" data-q="480p">480p</button>
+<button onclick="setQuality('720p',this)" class="active" data-q="720p">720p</button>
+<button onclick="setQuality('1080p',this)" data-q="1080p">1080p</button>
+</div>
+
+<!-- 2. RED DOWNLOAD BUTTON + BLACK OUTLINE -->
+<a id="downloadLink" class="dlBtn" href="#" download>⬇ DOWNLOAD IN 720p</a>
+<p id="dlNote" style="color:#888;font-size:11px;text-align:center;margin-top:8px">Download saves to your phone - watch offline anytime.</p>
+
+<!-- SERIES EPISODES - only shows for Series -->
+<div id="episodeBox" style="display:none;margin-top:16px">
+<h3 style="color:#fff;font-size:15px;margin-bottom:8px">📺 Episodes</h3>
+<div id="episodeList"></div>
+</div>
+
+</div>
+</div>
+
+<!-- INFO POPUP -->
+<div id="infoModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1001;align-items:flex-end;justify-content:center">
+<div style="background:var(--card);width:100%;max-width:480px;border-radius:16px 16px 0 0;padding:20px;max-height:80vh;overflow-y:auto">
+<img id="infoImg" src="" style="width:100%;height:220px;object-fit:cover;border-radius:10px;background:#222">
+<h2 id="infoTitle" style="margin:12px 0 6px"></h2>
+<p id="infoDesc" style="color:var(--sub);font-size:13px;line-height:1.5"></p>
+<button onclick="playFromInfo()" style="background:#fff;color:#000;border:2px solid #000;padding:12px;width:100%;border-radius:8px;font-weight:900;margin-top:14px;cursor:pointer">▶ Play Now</button>
+<button onclick="closeInfo()" style="background:#333;color:#fff;border:2px solid #000;padding:10px;width:100%;border-radius:8px;margin-top:8px;cursor:pointer">Close</button>
+</div>
+</div>
+<script>
+// ===== KUMESHEN'S LIBRARY - DATA =====
+let currentType = 'movies';
+let currentCat = 'all';
+let currentPage = 1;
+let allItems = [];
+let selectedQuality = '720p';
+let currentItem = null;
+let searchTerm = '';
+
+// 1. MOVIES & SERIES SEPARATE - different collections
+const CATS = {
+movies: [
+ {id:'all', label:'🔥 Trending'},
+ {id:'classic', label:'🎬 Classic Movies'},
+ {id:'scifi', label:'
+<script>
+// ===== PLAYER & DOWNLOAD =====
+
+function openItem(id){
+ const item = allItems.find(x=>x.id===id);
+ if(!item) return;
+ currentItem = item;
+ document.getElementById('infoImg').src = item.thumb;
+ document.getElementById('infoTitle').textContent = item.title;
+ document.getElementById('infoDesc').textContent = item.desc + ' Year: Classic. Quality: Up to 1080p where available.';
+ document.getElementById('infoModal').style.display = 'flex';
+}
+
+function closeInfo(){ document.getElementById('infoModal').style.display='none'; }
+function playFromInfo(){ closeInfo(); playItem(currentItem); }
+function playHero(){ playItem(allItems[0] || {id:'night_of_the_living_dead', title:'Night of the Living Dead', desc:'Classic horror', video:'https://archive.org/download/night_of_the_living_dead/night_of_the_living_dead.mp4', thumb:''}); }
+function showInfo(){ openItem(allItems[0]?.id); }
+
+function playItem(item){
+ if(!item) return;
+ currentItem = item;
+ document.getElementById('playerTitle').textContent = '▶ ' + item.title;
+ document.getElementById('playerDesc').textContent = item.desc;
+ const video = document.getElementById('mainVideo');
+ video.poster = item.thumb;
+ video.src = item.video;
+ document.getElementById('playerModal').
+<script>
+// ===== 7. 18+ AGE GATE =====
+function enterSite(){
+ document.getElementById('ageGate').style.display = 'none';
+ localStorage.setItem('kumeshen_age','yes');
+ // Start the site
+ buildMenu();
+ loadItems();
+}
+
+function kickOut(){
+ // Kicks you out if NO
+ document.getElementById('ageGate').innerHTML = `
+  <div style="background:#1a1a1a;border-radius:16px;padding:28px 20px;text-align:center;max-width:360px;width:100%;border:2px solid #E50914">
+   <div style="font-size:40px">🚫</div>
+   <h2 style="color:#fff;margin:10px 0">Sorry!</h2>
+   <p style="color:#ccc;font-size:15px;line-height:1.5">You must be 18+ to enter<br>KUMESHEN'S LIBRARY.<br><br>Come back when you're 18.</p>
+   <button onclick="window.location.href='https://www.google.com'" style="display:block;width:100%;background:#E50914;color:#fff;border:3px solid #000;padding:14px;border-radius:10px;font-weight:900;font-size:16px;margin-top:18px;cursor:pointer">LEAVE SITE</button>
+  </div>`;
+ setTimeout(()=>{ window.location.href='https://www.google.com'; }, 3000);
+}
+
+// On load - check if already verified
+window.addEventListener('load', ()=>{
+ if(localStorage.getItem('
