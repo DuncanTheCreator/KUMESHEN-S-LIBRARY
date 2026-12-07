@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KUMESHEN'S LIBRARY</title>
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="https://archive.org/services/img/night_of_the_living_dead">
 <style>
 *{box-sizing:border-box} body{background:#000;color:#fff;font-family:Arial;margin:0;padding:0}
 header{position:sticky;top:0;background:#000;padding:12px;text-align:center;border-bottom:2px solid #e50914;z-index:10}
@@ -17,7 +20,7 @@ header p{color:#aaa;margin:3px 0 0;font-size:12px}
 .card .year{color:#e50914;font-size:11px}
 .btn{display:block;margin:5px 8px;padding:8px;border-radius:20px;text-decoration:none;font-size:12px;font-weight:bold}
 .watch{background:#e50914;color:#fff}
-.dl{background:#222;color:#fff;border:1px solid #444}
+.dl{background:#222;color:#fff;border:1px solid #444;cursor:pointer}
 .dl-box{display:none;padding:5px}
 .dl-box a{display:block;background:#333;color:#fff;margin:4px 8px;padding:7px;border-radius:15px;font-size:11px;text-decoration:none}
 #status{text-align:center;color:#aaa;padding:15px}
@@ -39,16 +42,15 @@ let allDone = false;
 const PER_PAGE = 23;
 
 async function loadMovies(reset = false){
-  if(loading || allDone && !reset) return;
+  if(loading) return;
   if(reset){ page = 1; allDone = false; document.getElementById("grid").innerHTML=""; }
+  if(allDone && !reset) return;
   loading = true;
   document.getElementById("loader").style.display="block";
   document.getElementById("status").innerText = "Loading 2020-2026 movies...";
 
-  // This is the brain - it thinks: only movies, only 2020-2026, only free
   let base = `mediatype:(movies) AND year:[2020 TO 2026]`;
   if(currentQ) base += ` AND title:(${currentQ})`;
-  // Fallback: if year filter returns too few, use all free movies
   let url = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(base)}&fl[]=identifier,title,year&rows=${PER_PAGE}&page=${page}&sort[]=downloads+desc&output=json`;
 
   try{
@@ -60,47 +62,27 @@ async function loadMovies(reset = false){
       if(page===1) document.getElementById("status").innerText = "No movies found. Try another search.";
       allDone = true;
     } else {
-      // If Archive has no year, still show it - keeps it simple
       docs.forEach(m=>{
         let card = document.createElement("div");
         card.className="card";
         card.innerHTML = `
-          <img src="https://archive.org/services/img/${m.identifier}" onerror="this.src='https://archive.org/services/img/${m.identifier}'" loading="lazy">
-          <b>${(m.title||m.identifier).substring(0,45)}</b>
-          <div class="year">${m.year||"2020-2026"} • FREE</div>
-          <a class="btn watch" href="https://archive.org/details/${m.identifier}" target="_blank">▶ WATCH NOW</a>
-          <div class="btn dl" onclick="showDL('${m.identifier}', this)">⬇ DOWNLOAD</div>
-          <div class="dl-box" id="dl-${m.identifier}"></div>
-        `;
-        document.getElementById("grid").appendChild(card);
-      });
-      document.getElementById("status").innerText = `Showing ${document.querySelectorAll(".card").length} movies • 2020-2026 • Scroll for more`;
-      page++;
-      if(docs.length < PER_PAGE) allDone = true;
-    }
-  }catch(e){
-    document.getElementById("status").innerText =<script>
+          <img src="https://archive.org/services/img/${m.identifier}" loading="lazy">
+          <b>${(m.title||m.identifier).substring(0,45
+<script>
 async function showDL(id, btn){
   let box = document.getElementById("dl-"+id);
   if(box.style.display==="block"){ box.style.display="none"; return; }
   box.style.display="block";
-  box.innerHTML="Checking available qualities...";
-
+  box.innerHTML="Finding 360p / 480p / 720p...";
   try{
     let r = await fetch(`https://archive.org/metadata/${id}`);
     let j = await r.json();
     let files = j.files || [];
-
-    // Find all mp4 videos - Archive auto-makes different sizes
-    let mp4s = files.filter(f=>f.name && f.name.endsWith(".mp4"));
-
-    // Sort by size - small = 360p, medium = 480p, big = 720p
-    mp4s.sort((a,b)=>(a.size||0)-(b.size||0));
-
-    let html = "";
-    if(mp4s.length===0){
-      html = `<a href="https://archive.org/download/${id}" target="_blank">⬇ OPEN DOWNLOAD PAGE</a>`;
-    } else if(mp4s.length===1){
-      html = `<a href="https://archive.org/download/${id}/${encodeURIComponent(mp4s[0].name)}" download>⬇ DOWNLOAD VIDEO (Best Available)</a>`;
-    } else {
-     
+    let videos = files.filter(f=> f.name && f.name.endsWith(".mp4"));
+    if(videos.length===0) videos = files.filter(f=> f.name && (f.name.includes(".mp4") || f.name.includes(".mkv") || f.name.includes(".avi")));
+    if(videos.length===0){
+      box.innerHTML = `<a href="https://archive.org/download/${id}" target="_blank">⬇ OPEN DOWNLOAD PAGE</a>`;
+      return;
+    }
+    videos.sort((a,b)=> (a.size||0)-(b.size||0));
+    let small = videos
