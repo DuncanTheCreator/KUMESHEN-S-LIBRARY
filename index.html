@@ -74,7 +74,33 @@ a{color:var(--text);text-decoration:none}
 <video id="mainVideo" controls playsinline style="width:100%;background:#000;display:block;max-height:60vh" poster=""></video>
 <div style="padding:14px">
 <p id="playerDesc" style="color:#ccc;font-size:13px;line-height:1.5"></p>
-<h3 style="color:#fff;margin:14px 0 4px;font-size:15px">⬇ Download
+<h3 style="color:#fff;margin:14px 0 4px;font-size:15px">⬇ Download Quality</h3>
+<p style="color:#888;font-size:12px;margin-bottom:8px">Pick a quality, then tap the red download button.</p>
+<div class="qualityRow" id="qualityRow">
+<button onclick="setQuality('360p',this)" data-q="360p">360p</button>
+<button onclick="setQuality('480p',this)" data-q="480p">480p</button>
+<button onclick="setQuality('720p',this)" class="active" data-q="720p">720p</button>
+<button onclick="setQuality('1080p',this)" data-q="1080p">1080p</button>
+</div>
+<a id="downloadLink" class="dlBtn" href="#" download>⬇ DOWNLOAD IN 720p</a>
+<p id="dlNote" style="color:#888;font-size:11px;text-align:center;margin-top:8px">Download saves to your phone - watch offline anytime.</p>
+<div id="episodeBox" style="display:none;margin-top:16px">
+<h3 style="color:#fff;font-size:15px;margin-bottom:8px">📺 Episodes</h3>
+<div id="episodeList"></div>
+</div>
+</div>
+</div>
+</div>
+
+<div id="infoSection" style="display:none;padding:0 14px 20px">
+<div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px">
+<img id="infoImg" src="" style="width:100%;height:220px;object-fit:cover;border-radius:10px;background:#222">
+<h2 id="infoTitle" style="margin:12px 0 6px"></h2>
+<p id="infoDesc" style="color:var(--sub);font-size:13px;line-height:1.5"></p>
+<button onclick="playFromInfo()" style="background:#fff;color:#000;border:2px solid #000;padding:12px;width:100%;border-radius:8px;font-weight:900;margin-top:14px;cursor:pointer">▶ Play Now</button>
+<button onclick="closeInfo()" style="background:#333;color:#fff;border:2px solid #000;padding:10px;width:100%;border-radius:8px;margin-top:8px;cursor:pointer">Close</button>
+</div>
+</div>
 <script>
 let currentType = 'movies';
 let currentCat = 'all';
@@ -86,22 +112,22 @@ let searchTerm = '';
 
 const CATS = {
 movies: [
- {id:'all', label:'🔥 Trending'},
- {id:'classic', label:'🎬 Classic Movies'},
- {id:'scifi', label:'👽 Sci-Fi'},
- {id:'horror', label:'👻 Horror'},
- {id:'comedy', label:'😂 Comedy'},
- {id:'action', label:'💥 Action'},
- {id:'cartoons', label:'🎨 Cartoons'},
- {id:'docs', label:'📚 Documentaries'}
+ {id:'all', label:'Trending'},
+ {id:'classic', label:'Classic Movies'},
+ {id:'scifi', label:'Sci-Fi'},
+ {id:'horror', label:'Horror'},
+ {id:'comedy', label:'Comedy'},
+ {id:'action', label:'Action'},
+ {id:'cartoons', label:'Cartoons'},
+ {id:'docs', label:'Documentaries'}
 ],
 series: [
- {id:'all', label:'🔥 Trending Series'},
- {id:'classic_tv', label:'📺 Classic TV'},
- {id:'scifi_series', label:'👽 Sci-Fi Series'},
- {id:'comedy_series', label:'😂 Comedy Series'},
- {id:'cartoons_series', label:'🎨 Cartoon Series'},
- {id:'docs_series', label:'📚 Docu Series'}
+ {id:'all', label:'Trending Series'},
+ {id:'classic_tv', label:'Classic TV'},
+ {id:'scifi_series', label:'Sci-Fi Series'},
+ {id:'comedy_series', label:'Comedy Series'},
+ {id:'cartoons_series', label:'Cartoon Series'},
+ {id:'docs_series', label:'Docu Series'}
 ]
 };
 
@@ -122,7 +148,75 @@ classic_tv: ['The_Twilight_Zone','Dragnet','The_Andy_Griffith_Show','Bonanza','P
 scifi_series: ['The_Twilight_Zone','The_Outer_Limits','Flash_Gordon','Captain_Video'],
 comedy_series: ['The_Dick_Van_Dyke_Show','I_Love_Lucy','The_Andy_Griffith_Show','The_Honeymooners'],
 cartoons_series: ['Popeye','Betty_Boop','Superman_Cartoons','Felix_the_Cat'],
-docs_series: ['The_World_At_War','Victory_
+docs_series: ['The_World_At_War','Victory_At_Sea']
+};
+
+function buildMenu(){
+ const m = document.getElementById('menu');
+ const list = CATS[currentType];
+ m.innerHTML = list.map(c => `<button class="${c.id===currentCat?'active':''}" onclick="loadCat('${c.id}',this)">${c.label}</button>`).join('');
+}
+
+function switchType(type){
+ currentType = type;
+ currentCat = 'all';
+ currentPage = 1;
+ document.getElementById('tabMovies').className = type==='movies' ? 'active' : '';
+ document.getElementById('tabSeries').className = type==='series' ? 'active' : '';
+ document.getElementById('rowTitle').textContent = type==='movies' ? 'Trending Movies' : 'Trending Series';
+ document.getElementById('searchBox').placeholder = type==='movies' ? 'Search Movies...' : 'Search Series...';
+ buildMenu();
+ loadItems();
+}
+
+function loadCat(id, btn){
+ currentCat = id;
+ currentPage = 1;
+ document.querySelectorAll('#menu button').forEach(b=>b.classList.remove('active'));
+ if(btn) btn.classList.add('active');
+ const label = CATS[currentType].find(c=>c.id===id)?.label || 'Trending';
+ document.getElementById('rowTitle').textContent = label + (currentType==='movies' ? ' Movies' : ' Series');
+ loadItems();
+}
+
+function doSearch(val){
+ searchTerm = val.toLowerCase();
+ renderGrid();
+}
+
+function loadItems(){
+ const source = currentType==='movies' ? MOVIE_DATA : SERIES_DATA;
+ const ids = source[currentCat] || source['all'];
+ allItems = ids.map(id => ({
+  id: id,
+  title: id.replace(/_/g,' '),
+  year: currentType==='movies' ? 'Classic - Public Domain' : 'Classic TV - Public Domain',
+  thumb: `https://archive.org/services/img/${id}`,
+  thumb2: `https://archive.org/download/${id}/${id}.jpg`,
+  desc: currentType==='movies' ? 'A free public domain movie from Kumeshen Library. Tap to watch or download.' : 'A free public domain series from Kumeshen Library. Tap to see episodes.',
+  video: `https://archive.org/download/${id}/${id}.mp4`
+ }));
+ renderGrid();
+}
+
+function renderGrid(){
+ const grid = document.getElementById('grid');
+ let filtered = allItems.filter(i => !searchTerm || i.title.toLowerCase().includes(searchTerm));
+ if(filtered.length===0){
+  grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--sub);padding:20px">No results. Try another search.</p>';
+  document.getElementById('status').textContent = '';
+  return;
+ }
+ document.getElementById('status').textContent = filtered.length + ' titles found - Tap any title to play';
+ grid.innerHTML = filtered.map(i => `
+  <div class="card" onclick="openItem('${i.id}')">
+   <img src="${i.thumb}" onerror="this.onerror=null;this.src='${i.thumb2}'" loading="lazy">
+   <b>${i.title}</b>
+   <small>${i.year} - ${currentType==='movies' ? 'Movie' : 'Series'}</small>
+  </div>
+ `).join('');
+}
+</script>
 <script>
 function openItem(id){
  const item = allItems.find(x=>x.id===id);
@@ -145,7 +239,71 @@ function playItem(item){
  currentItem = item;
  closeInfo();
  document.getElementById('playerTitle').textContent = '▶ ' + item.title;
- document.getElementById('playerDesc
+ document.getElementById('playerDesc').textContent = item.desc;
+ const video = document.getElementById('mainVideo');
+ video.poster = item.thumb;
+ video.src = item.video;
+ document.getElementById('playerSection').style.display = 'block';
+ document.getElementById('playerSection').scrollIntoView({behavior:'smooth'});
+ video.play().catch(()=>{});
+ const epBox = document.getElementById('episodeBox');
+ if(currentType==='series'){
+  epBox.style.display = 'block';
+  document.getElementById('episodeList').innerHTML = [1,2,3,4,5,6].map(n=>`
+   <div onclick="playEpisode(${n})" style="display:flex;justify-content:space-between;align-items:center;background:#222;padding:12px;border-radius:8px;margin-bottom:8px;cursor:pointer;border:1px solid #000">
+    <div><b style="color:#fff;font-size:13px">Episode ${n} - ${item.title}</b><div style="color:#888;font-size:11px">Season 1 • ~25 min • Public Domain</div></div>
+    <span style="background:#E50914;color:#fff;padding:6px 10px;border-radius:6px;font-size:12px;font-weight:900;border:2px solid #000">▶ Play</span>
+   </div>
+  `).join('');
+ } else {
+  epBox.style.display = 'none';
+ }
+ updateDownloadLink();
+}
+
+function playEpisode(n){
+ if(!currentItem) return;
+ document.getElementById('playerTitle').textContent = '▶ ' + currentItem.title + ' - Episode ' + n;
+ const video = document.getElementById('mainVideo');
+ video.src = currentItem.video;
+ video.play().catch(()=>{});
+ document.getElementById('playerSection').scrollIntoView({behavior:'smooth'});
+}
+
+function closePlayer(){
+ const v = document.getElementById('mainVideo');
+ v.pause(); v.src='';
+ document.getElementById('playerSection').style.display='none';
+}
+
+function setQuality(q, btn){
+ selectedQuality = q;
+ document.querySelectorAll('#qualityRow button').forEach(b=>b.classList.remove('active'));
+ if(btn) btn.classList.add('active');
+ updateDownloadLink();
+}
+
+function updateDownloadLink(){
+ if(!currentItem) return;
+ const link = document.getElementById('downloadLink');
+ const base = `https://archive.org/download/${currentItem.id}`;
+ let file = '';
+ if(selectedQuality==='360p') file = `${base}/${currentItem.id}_360p.mp4`;
+ else if(selectedQuality==='480p') file = `${base}/${currentItem.id}_480p.mp4`;
+ else if(selectedQuality==='720p') file = `${base}/${currentItem.id}_720p.mp4`;
+ else if(selectedQuality==='1080p') file = `${base}/${currentItem.id}_1080p.mp4`;
+ link.href = file;
+ link.setAttribute('download', `${currentItem.title} - ${selectedQuality}.mp4`);
+ link.textContent = `⬇ DOWNLOAD IN ${selectedQuality.toUpperCase()}`;
+ link.dataset.fallback = currentItem.video;
+ document.getElementById('dlNote').textContent = `Downloading ${currentItem.title} in ${selectedQuality} - saves to your phone.`;
+}
+
+function loadMore(){
+ currentPage++;
+ document.getElementById('status').textContent = 'You are seeing all free titles in this category. Try another category for more.';
+}
+</script>
 <script>
 window.addEventListener('load', ()=>{
  buildMenu();
